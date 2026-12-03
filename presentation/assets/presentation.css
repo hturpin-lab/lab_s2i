@@ -14,7 +14,10 @@ header.top h1{margin:0 0 4px;font-size:1.2rem;line-height:1.25;font-weight:700}
 header.top p{margin:0;font-size:.9rem;color:#e3ebf5}
 main{padding:20px 0 8px}
 .player{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
-video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:8px}
+video,.ecran iframe{display:block;width:100%;aspect-ratio:16/9;background:#000;border:0;border-radius:8px}
+[hidden]{display:none!important}
+.lien{display:block;background:none;border:0;padding:10px 2px;min-height:44px;font:inherit;font-size:.85rem;color:var(--c2);text-decoration:underline;cursor:pointer;text-align:left}
+.sti2d .lien{color:#1b5e20}
 .fmt{display:flex;gap:8px;margin:12px 0 2px;flex-wrap:wrap}
 .fmt button{flex:1 1 0;min-width:90px;min-height:48px;font:inherit;font-weight:600;border:2px solid var(--c2);background:#fff;color:var(--c2);border-radius:10px;cursor:pointer}
 .fmt button[aria-pressed=true]{background:var(--c1);border-color:var(--c1);color:#fff}

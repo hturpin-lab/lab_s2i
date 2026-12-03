@@ -15,15 +15,19 @@
 </div></header>
 <main class="wrap">
 <div class="player">
-<video id="v" controls playsinline preload="metadata" poster="video/sti2d_poster.jpg" src="video/sti2d_90s.mp4">
+<div class="ecran">
+<iframe id="hd" src="https://drive.google.com/file/d/1xyBVYTk8D3jEON7xklpYNqJyOIblrtdl/preview" title="Film de présentation de la filière STI2D (haute définition, Google Drive)" allow="autoplay; fullscreen" allowfullscreen></iframe>
+<video id="v" hidden controls playsinline preload="none" poster="video/sti2d_poster.jpg">
 Ta navigation ne lit pas la vidéo. <a href="video/sti2d_90s.mp4">Télécharge-la ici.</a>
 </video>
+</div>
 <div class="fmt" role="group" aria-label="Durée du film">
 <button type="button" data-d="90" aria-pressed="true">1 min 30</button>
 <button type="button" data-d="180" aria-pressed="false">3 min</button>
 <button type="button" data-d="300" aria-pressed="false">5 min</button>
 </div>
-<p class="hint">Choisis la durée du film qui te convient.</p>
+<p class="hint">Choisis la durée du film qui te convient. <span id="mode">Vidéo en haute définition (Google Drive).</span></p>
+<button type="button" id="leger" class="lien">La vidéo ne s’affiche pas ? Passer à la version légère</button>
 </div>
 <a class="btn" href="film/index.html?film=sti2d&amp;format=180">Version 3D animée (ordinateur)</a>
 <section class="bref" aria-labelledby="eb"><h2 id="eb">En bref</h2>
@@ -40,12 +44,25 @@ Ta navigation ne lit pas la vidéo. <a href="video/sti2d_90s.mp4">Télécharge-l
 <footer><div class="wrap">© Henri Turpin — Lycée Jean-Claude Fruteau<br><a href="../">Site lab-s2i</a></div></footer>
 <script>
 (function(){
-var v=document.getElementById('v'),b=document.querySelectorAll('.fmt button'),p='sti2d';
+// Haute définition : lecteur Google Drive (fichiers partagés « tous les utilisateurs disposant du lien »).
+// Secours : vidéos 720p hébergées sur GitHub (dossier video/).
+var DRIVE={'90':'1xyBVYTk8D3jEON7xklpYNqJyOIblrtdl','180':'1AMzIBafhUutVkPEnQqx4xM6sP8DZ_n7B','300':'1gEN4pBtsTRRpL07evVHOxhuc8pwj3lFd'},p='sti2d';
+var hd=document.getElementById('hd'),v=document.getElementById('v'),b=document.querySelectorAll('.fmt button'),
+    bt=document.getElementById('leger'),m=document.getElementById('mode'),d='90',leger=false;
+function charger(lire){
+  if(leger){ hd.src='about:blank'; v.src='video/'+p+'_'+d+'s.mp4'; v.load(); if(lire){var r=v.play();if(r&&r.catch)r.catch(function(){});} }
+  else { v.pause(); v.removeAttribute('src'); v.load(); hd.src='https://drive.google.com/file/d/'+DRIVE[d]+'/preview'; }
+}
 for(var i=0;i<b.length;i++)b[i].addEventListener('click',function(){
-var t=this,wasPlaying=!v.paused;
-for(var j=0;j<b.length;j++)b[j].setAttribute('aria-pressed',b[j]===t?'true':'false');
-v.src='video/'+p+'_'+t.getAttribute('data-d')+'s.mp4';v.load();
-if(wasPlaying){var r=v.play();if(r&&r.catch)r.catch(function(){});}
+  var lire=leger&&!v.paused; d=this.getAttribute('data-d');
+  for(var j=0;j<b.length;j++)b[j].setAttribute('aria-pressed',b[j]===this?'true':'false');
+  charger(lire);
+});
+bt.addEventListener('click',function(){
+  leger=!leger; hd.hidden=leger; v.hidden=!leger;
+  m.textContent=leger?'Version légère (720p).':'Vidéo en haute définition (Google Drive).';
+  bt.textContent=leger?'Revenir à la haute définition':'La vidéo ne s’affiche pas ? Passer à la version légère';
+  charger(false);
 });
 })();
 </script>
