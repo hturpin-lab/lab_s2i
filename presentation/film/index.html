@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>SI · STI2D — Lycée Jean-Claude Fruteau</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="./kit/film.css">
+<style>
+  #voile { position: absolute; inset: 0; background: var(--fond); pointer-events: none; opacity: 1; }
+  #charge { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 34px; font-weight: 700; opacity: .7; }
+  #menu { position: fixed; right: 18px; bottom: 18px; display: flex; gap: 8px; align-items: center; opacity: 0; pointer-events: none;
+    font: 600 15px Inter, system-ui, sans-serif; background: rgba(0, 0, 0, .55); padding: 8px 10px; border-radius: 14px; }
+  body.actif #menu { opacity: 1; pointer-events: auto; }
+  body:not(.actif) { cursor: none; }
+  #menu a, #menu button { color: #fff; text-decoration: none; background: rgba(255, 255, 255, .12); border: 0; border-radius: 9px; padding: 7px 11px; font: inherit; cursor: pointer; }
+  #menu a.on { background: #fff; color: #111; }
+  #menu span { width: 1px; height: 22px; background: rgba(255, 255, 255, .3); }
+  #pause { position: fixed; left: 50%; top: 24px; transform: translateX(-50%); color: #fff; background: rgba(0, 0, 0, .55); padding: 8px 18px; border-radius: 20px; font: 700 16px Inter, system-ui, sans-serif; display: none; }
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="1920" height="1080"></canvas><div id="calques"></div><div id="voile"></div><div id="charge">Chargement…</div></div>
+<div id="menu"></div><div id="pause">Pause — espace pour reprendre</div>
+<script type="module">
+// index.html?film=si|sti2d&format=90|180|300[&still][&t=12]
+//   Lecteur du site : enchaîne les scènes du format en boucle, fondu enchaîné entre scènes (même chronologie que le MP4),
+//   fondu depuis/vers la couleur de fond aux extrémités. Espace = pause ; bouton discret (souris) = film / format / plein écran.
+//   window.seek(T) : aller à l'instant T du film (s) — coupe la lecture. window.FILM_DURATION = durée totale.
+import { preparer, creerScene, rendre, Fondu } from './kit/engine.js';
+import { programme, XFADE, FONDU_BORD, FORMATS, FILMS } from './data/films.js';
+const q = new URLSearchParams(location.search);
+const filmId = FILMS[q.get('film')] ? q.get('film') : 'si';
+const format = FORMATS.includes(Number(q.get('format'))) ? Number(q.get('format')) : 90;
+const prog = programme(filmId, format);
+const capture = q.has('still') || navigator.webdriver;
+const { renderer, stage } = await preparer(filmId, { fondPage: FILMS[filmId].fond });
+const charge = document.getElementById('charge'), voile = document.getElementById('voile');
+
+// ---- construction de TOUTES les scènes une seule fois (rien de lourd pendant la lecture)
+const insts = [];
+for (const [i, s] of prog.scenes.entries()) {
+  charge.textContent = `Chargement… ${i + 1}/${prog.scenes.length}`;
+  const inst = await creerScene(filmId, s.id, renderer); inst.root.style.display = 'none'; insts.push(inst);
+  await new Promise(r => setTimeout(r, 0));
+}
+charge.remove();
+const fondu = new Fondu(renderer);
+
+// ---- qualité adaptative : la résolution interne suit la taille de la fenêtre, et baisse si la machine peine
+let qualite = 1;
+function taille() {
+  const e = Math.min(innerWidth / 1920, innerHeight / 1080) * Math.min(devicePixelRatio || 1, 1.5);
+  const k = capture ? 1 : Math.min(1, Math.max(.4, e * qualite));
+  renderer.setSize(Math.round(1920 * k / 2) * 2, Math.round(1080 * k / 2) * 2, false); fondu.taille();
+}
+addEventListener('resize', taille); taille();
+
+// ---- une image du film à l'instant T (déterministe)
+const N = insts.length, TOTAL = prog.total; window.FILM_DURATION = TOTAL;
+let visibles = [];
+function image(T) {
+  T = ((T % TOTAL) + TOTAL) % TOTAL;
+  let i = N - 1; while (i > 0 && T < prog.scenes[i].debut) i--;
+  const loc = T - prog.scenes[i].debut; const B = insts[i];
+  const enFondu = i > 0 && loc < XFADE; const A = enFondu ? insts[i - 1] : null;
+  const vus = A ? [A, B] : [B];
+  for (const v of visibles) if (!vus.includes(v)) v.root.style.display = 'none';
+  for (const v of vus) v.root.style.display = '';
+  visibles = vus;
+  B.update(loc);
+  if (A) { A.update(prog.scenes[i - 1].duree + loc); fondu.rendre(A, B, loc / XFADE); }
+  else { B.root.style.opacity = 1; rendre(renderer, B); }
+  // bouclage : fondu depuis / vers la couleur de fond
+  const v = Math.max(1 - T / FONDU_BORD, 1 - (TOTAL - T) / FONDU_BORD, 0);
+  voile.style.opacity = v.toFixed(4);
+}
+
+// ---- lecture
+let auto = !q.has('still'), pause = false, T = Number(q.get('t') || 0), dernier = performance.now(), lent = 0, nImg = 0;
+window.seek = (t) => { auto = false; T = t; image(T); };
+image(T);
+window.READY = true;
+function boucle(now) {
+  const dt = Math.min(.1, (now - dernier) / 1000); dernier = now;
+  if (auto && !pause) { T += dt; image(T);
+    // si la moyenne dépasse ~30 ms par image pendant 90 images, on baisse la résolution interne d'un cran
+    lent += dt; if (++nImg >= 90) { if (lent / nImg > .030 && qualite > .5) { qualite *= .8; taille(); } lent = 0; nImg = 0; } }
+  requestAnimationFrame(boucle);
+}
+requestAnimationFrame(boucle);
+
+// ---- commandes : espace = pause, souris = menu discret
+addEventListener('keydown', e => { if (e.code === 'Space') { pause = !pause; document.getElementById('pause').style.display = pause ? 'block' : 'none'; e.preventDefault(); }
+  if (e.key === 'f') document.documentElement.requestFullscreen?.(); });
+const menu = document.getElementById('menu');
+const lien = (f, fmt, txt, on) => `<a href="?film=${f}&format=${fmt}" class="${on ? 'on' : ''}">${txt}</a>`;
+menu.innerHTML = lien('si', format, 'SI', filmId === 'si') + lien('sti2d', format, 'STI2D', filmId === 'sti2d') + '<span></span>' +
+  FORMATS.map(f => lien(filmId, f, f === 90 ? '90 s' : f / 60 + ' min', f === format)).join('') + '<span></span><button id="pe">Plein écran</button>';
+document.getElementById('pe').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+let cache; addEventListener('mousemove', () => { document.body.classList.add('actif'); clearTimeout(cache); cache = setTimeout(() => document.body.classList.remove('actif'), 2500); });
+</script>
+</body>
+</html>

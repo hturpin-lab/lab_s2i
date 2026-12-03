@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spécialité SI — Sciences de l’Ingénieur · Lycée Jean-Claude Fruteau</title>
+<meta name="description" content="Film de présentation de la spécialité Sciences de l’Ingénieur (SI) au lycée Jean-Claude Fruteau, Saint-Benoît : 1 min 30, 3 min ou 5 min.">
+<meta name="theme-color" content="#083679">
+<link rel="stylesheet" href="assets/presentation.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<img class="logo" src="assets/logo_si.png" alt="Logo SI">
+<div><h1>Spécialité SI — Sciences de l’Ingénieur</h1><p>Lycée Jean-Claude Fruteau · Saint-Benoît</p></div>
+</div></header>
+<main class="wrap">
+<div class="player">
+<video id="v" controls playsinline preload="metadata" poster="video/si_poster.jpg" src="video/si_90s.mp4">
+Ta navigation ne lit pas la vidéo. <a href="video/si_90s.mp4">Télécharge-la ici.</a>
+</video>
+<div class="fmt" role="group" aria-label="Durée du film">
+<button type="button" data-d="90" aria-pressed="true">1 min 30</button>
+<button type="button" data-d="180" aria-pressed="false">3 min</button>
+<button type="button" data-d="300" aria-pressed="false">5 min</button>
+</div>
+<p class="hint">Choisis la durée du film qui te convient.</p>
+</div>
+<a class="btn" href="film/index.html?film=si&amp;format=180">Version 3D animée (ordinateur)</a>
+<section class="bref" aria-labelledby="eb"><h2 id="eb">En bref</h2>
+<h3>Horaires</h3>
+<ul><li>Première : 4 h par semaine</li><li>Terminale : 6 h + 2 h de physique</li></ul>
+<h3>Projet</h3>
+<ul><li>12 h en Première</li><li>48 h en Terminale (support du Grand oral)</li></ul>
+<h3>Projets au lycée</h3>
+<ul><li>Robot suiveur de ligne</li><li>Robot livreur</li><li>Robot assistant</li></ul>
+<h3>Après le bac</h3>
+<ul><li>CPGE : MPSI, PCSI, PTSI, MP2I</li><li>Écoles d’ingénieurs : ESIROI à Saint-Pierre, INSA, Polytech</li><li>BUT : GEII, GMP…</li><li>Licence Sciences pour l’ingénieur</li></ul>
+</section>
+<a class="other" href="sti2d.html">Découvre aussi la STI2D →</a>
+</main>
+<footer><div class="wrap">© Henri Turpin — Lycée Jean-Claude Fruteau<br><a href="../">Site lab-s2i</a></div></footer>
+<script>
+(function(){
+var v=document.getElementById('v'),b=document.querySelectorAll('.fmt button'),p='si';
+for(var i=0;i<b.length;i++)b[i].addEventListener('click',function(){
+var t=this,wasPlaying=!v.paused;
+for(var j=0;j<b.length;j++)b[j].setAttribute('aria-pressed',b[j]===t?'true':'false');
+v.src='video/'+p+'_'+t.getAttribute('data-d')+'s.mp4';v.load();
+if(wasPlaying){var r=v.play();if(r&&r.catch)r.catch(function(){});}
+});
+})();
+</script>
+</body>
+</html>

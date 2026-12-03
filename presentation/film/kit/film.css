@@ -1,0 +1,77 @@
+/* kit/film.css — plateau 1920×1080 et calque de texte. Les couleurs viennent de variables posées par overlay.js
+   (--fond, --texte, --accent…) selon la palette active. AUCUNE transition/animation CSS : tout est piloté par t. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: Inter, system-ui, sans-serif; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; background: var(--fond, #043572); }
+#c { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+.ov { position: absolute; inset: 0; pointer-events: none; overflow: hidden; color: var(--texte); }
+.ov * { box-sizing: border-box; }
+.ov-item { position: absolute; will-change: opacity, transform; }
+
+/* dégradés de lisibilité */
+.ov-vignette { inset: 0; background: radial-gradient(120% 95% at 62% 42%, rgba(var(--fondRGB), 0) 55%, rgba(var(--bandeRGB), .6) 100%); }
+.ov-bande { left: 0; right: 0; bottom: 0; height: 430px;
+  background: linear-gradient(to top, rgba(var(--bandeRGB), .97) 0%, rgba(var(--bandeRGB), .93) 52%, rgba(var(--bandeRGB), .62) 76%, rgba(var(--bandeRGB), 0) 100%); }
+.ov-bande.haut { bottom: auto; top: 0; background: linear-gradient(to bottom, rgba(var(--bandeRGB), .95) 0%, rgba(var(--bandeRGB), .78) 40%, rgba(var(--bandeRGB), 0) 100%); }
+
+/* badge filière */
+.ov-badge { right: 96px; top: 64px; display: flex; align-items: center; gap: 14px; padding: 12px 24px 12px 18px;
+  border: 2px solid rgba(255, 255, 255, .4); border-radius: 40px; background: rgba(var(--bandeRGB), .7); color: var(--texte);
+  font-weight: 700; font-size: 24px; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+.ov-badge i { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(255, 255, 255, .16); }
+
+/* titre + sous-titre */
+.ov-titre { left: 96px; right: 96px; margin: 0; font-weight: 800; font-size: 112px; line-height: 1.04; letter-spacing: -.025em;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, .45); text-wrap: balance; }
+.ov-titre em { font-style: normal; position: relative; white-space: nowrap; color: var(--texte); }
+.ov-titre em::after { content: ""; position: absolute; left: 2px; right: 0; bottom: -.055em; height: .105em; border-radius: .06em;
+  background: var(--accent); transform-origin: 0 50%; transform: scaleX(var(--u, 1)); }
+.ov-titre em.c { color: var(--accent); }
+.ov-titre em.c::after { display: none; }
+.ov-sous { left: 96px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px 22px; font-size: 40px; font-weight: 600; color: var(--texte2); max-width: 1728px; }
+.ov-sous b { font-weight: 800; color: #fff; }
+.ov-sous .sep { width: 9px; height: 9px; border-radius: 50%; background: var(--trait); flex: none; }
+.ov-sous sup, .ov sup { font-size: .55em; }
+
+/* pastilles (chips) */
+.ov-pastilles { display: flex; flex-wrap: wrap; gap: 16px; }
+.ov-pastille { padding: 14px 28px; border-radius: 44px; font-size: 34px; font-weight: 700; white-space: nowrap;
+  background: rgba(var(--bandeRGB), .82); border: 2px solid rgba(255, 255, 255, .35); color: var(--texte); }
+.ov-pastille.accent { background: var(--accent); border-color: var(--accent); color: var(--encre); }
+.ov-pastille.clair { background: var(--carte); border-color: var(--carte); color: var(--encre); }
+.ov-pastille b { font-weight: 900; }
+
+/* cartes qui se retournent */
+.ov-carte { perspective: 1400px; }
+.ov-carte .in { position: absolute; inset: 0; transform-style: preserve-3d; }
+.ov-carte .face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 26px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; padding: 22px; font-weight: 800; font-size: 36px; line-height: 1.12;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .35); }
+.ov-carte .recto { background: rgba(var(--bandeRGB), .9); border: 3px solid rgba(255, 255, 255, .4); color: var(--texte); }
+.ov-carte .verso { background: var(--carte); color: var(--encre); transform: rotateY(180deg); border: 3px solid var(--accent); }
+.ov-carte .face small { display: block; margin-top: 10px; font-size: 26px; font-weight: 600; opacity: .8; }
+
+/* listes */
+.ov-liste { display: flex; flex-direction: column; gap: 14px; font-size: 40px; font-weight: 700; }
+.ov-liste .li { display: flex; align-items: center; gap: 18px; }
+.ov-liste .li::before { content: ""; width: 18px; height: 18px; border-radius: 5px; background: var(--accent); flex: none; }
+
+/* logos, QR, étiquettes */
+.ov-logo img { display: block; height: 100%; width: auto; }
+.ov-logo.plaque { background: var(--plaque, #e8f5e9); border-radius: 22px; padding: 16px 24px; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
+.ov-qr { background: #fff; border-radius: 26px; padding: 22px; box-shadow: 0 14px 36px rgba(0, 0, 0, .35); display: flex; flex-direction: column; align-items: center; gap: 12px; color: #0b1a2c; font-weight: 800; font-size: 28px; }
+.ov-qr .code { display: block; }
+.ov-qr .code svg, .ov-qr .code img { width: 100%; height: 100%; display: block; }
+.ov-etiquette { left: 0; top: 0; padding: 8px 20px; border-radius: 30px; font-size: 30px; font-weight: 800; white-space: nowrap;
+  background: var(--carte); color: var(--encre); box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
+.ov-etiquette.accent { background: var(--accent); }
+.ov-etiquette.sombre { background: rgba(var(--bandeRGB), .88); color: var(--texte); border: 2px solid rgba(255, 255, 255, .35); }
+
+/* carton provisoire (scène pas encore écrite) */
+.ov-carton { inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 140px;
+  background-color: var(--fond);
+  background-image: linear-gradient(rgba(255, 255, 255, .05) 2px, transparent 2px), linear-gradient(90deg, rgba(255, 255, 255, .05) 2px, transparent 2px);
+  background-size: 96px 96px; }
+.ov-carton .id { font-size: 34px; font-weight: 800; letter-spacing: .2em; color: var(--accent); margin-bottom: 26px; }
+.ov-carton h1 { margin: 0; font-size: 104px; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
+.ov-carton p { font-size: 30px; font-weight: 600; opacity: .55; margin-top: 40px; }
+.ov-carton .barre { width: 260px; height: 12px; border-radius: 6px; background: var(--accent); margin-top: 34px; transform-origin: 50% 50%; }
